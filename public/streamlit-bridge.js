@@ -60,7 +60,8 @@ if (window.location.pathname.includes('/component/')) {
   };
 
   document.querySelector('.privacy-note').textContent =
-    'No accounts needed. Anyone with the link can see, change, or clear responses. Check-ins disappear when the app restarts.';
+    'Your PIN protects your response. Anyone with the link can see the board. Check-ins disappear when the app restarts.';
+  document.querySelector('#clear-button').hidden = true;
   document.querySelector('.brand').addEventListener('click', (event) => event.preventDefault());
   new ResizeObserver(setHeight).observe(document.body);
   send('streamlit:componentReady', { apiVersion: 1 });
