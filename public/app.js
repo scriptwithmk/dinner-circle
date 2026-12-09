@@ -6,38 +6,8 @@ const boardMessage = document.querySelector('#board-message');
 const responseList = document.querySelector('#response-list');
 const emptyState = document.querySelector('#empty-state');
 let boardRequest = 0;
-let registrations = null;
-const pinSection = document.querySelector('#pin-section');
-const pinInput = document.querySelector('#pin');
-const invitationInput = document.querySelector('#invitation');
-const invitationLabel = document.querySelector('#invitation-label');
-const confirmPinInput = document.querySelector('#confirm-pin');
-const confirmPinLabel = document.querySelector('#confirm-pin-label');
-
-function updatePinFields() {
-  if (!window.dinnerBridge || !registrations) return;
-  const name = new FormData(form).get('name');
-  pinSection.hidden = !name;
-  pinInput.required = Boolean(name);
-  const needsInvitation = Boolean(name && !registrations[name]);
-  invitationInput.hidden = !needsInvitation;
-  invitationInput.required = needsInvitation;
-  invitationLabel.hidden = !needsInvitation;
-  confirmPinInput.hidden = !needsInvitation;
-  confirmPinInput.required = needsInvitation;
-  confirmPinLabel.hidden = !needsInvitation;
-  document.querySelector('#pin-help').textContent = needsInvitation
-    ? 'First time? Enter your invitation and choose a 4-digit PIN.'
-    : 'Enter your 4-digit PIN to save your response.';
-}
-
-form.addEventListener('change', updatePinFields);
 
 function renderBoard(data) {
-  if (data.registered) {
-    registrations = data.registered;
-    updatePinFields();
-  }
   const date = new Date(`${data.day}T12:00:00Z`);
   document.querySelector('#date-label').textContent =
     `${new Intl.DateTimeFormat('en', { weekday: 'long', month: 'long', day: 'numeric', timeZone: 'UTC' }).format(date)} · ${data.timeZone}`;
@@ -93,15 +63,7 @@ form.addEventListener('submit', async (event) => {
     const response = await requestBoard({
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        name: formData.get('name'),
-        decision: formData.get('decision'),
-        ...(window.dinnerBridge ? {
-          pin: formData.get('pin'),
-          confirm_pin: formData.get('confirm_pin'),
-          invitation: formData.get('invitation'),
-        } : {}),
-      }),
+      body: JSON.stringify({ name: formData.get('name'), decision: formData.get('decision') }),
     });
     const data = await response.json();
     if (!response.ok) throw new Error(data.error || 'Unable to save your check-in.');
@@ -109,11 +71,6 @@ form.addEventListener('submit', async (event) => {
     renderBoard(data);
     boardMessage.textContent = '';
     formMessage.textContent = 'You’re all set! Your check-in is on the board.';
-    if (window.dinnerBridge) {
-      pinInput.value = '';
-      confirmPinInput.value = '';
-      invitationInput.value = '';
-    }
   } catch (error) {
     formMessage.textContent = error.message || 'Unable to save your check-in. Please try again.';
   } finally {

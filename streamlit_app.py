@@ -1,20 +1,11 @@
 import os
-import json
-import hashlib
-import logging
 from pathlib import Path
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 import streamlit as st
 import streamlit.components.v1 as components
-import gspread
-from google.auth.exceptions import GoogleAuthError
-from requests.exceptions import RequestException
 
-from dinner_store import FRIENDS, DinnerStore
-from pin_auth import PinAuth, save_authenticated_response
-
-logger = logging.getLogger(__name__)
+from dinner_store import DinnerStore
 
 st.set_page_config(page_title="Dinner Circle", page_icon="🍽️", layout="wide")
 st.markdown(
@@ -40,42 +31,17 @@ except (ZoneInfoNotFoundError, ValueError):
     st.stop()
 
 
-try:
-    sheet_id = st.secrets["pin_sheet"]["spreadsheet_id"]
-    sheet_name = st.secrets["pin_sheet"]["worksheet"]
-    credentials = json.dumps(dict(st.secrets["gcp_service_account"]), sort_keys=True)
-    invitation_codes = tuple(st.secrets["invitations"][name] for name in FRIENDS)
-except (FileNotFoundError, KeyError):
-    st.error("PIN protection is not configured. The app owner must set up the private Google Sheet and Streamlit secrets.")
-    st.stop()
-
-
 @st.cache_resource
-def shared_services(zone_name, spreadsheet_id, worksheet_name, credentials_json, invitations_and_version):
-    invitations, _ = invitations_and_version
-    client = gspread.service_account_from_dict(
-        json.loads(credentials_json), scopes=["https://www.googleapis.com/auth/spreadsheets"]
-    )
-    worksheet = client.open_by_key(spreadsheet_id).worksheet(worksheet_name)
-    auth = PinAuth(worksheet, dict(zip(FRIENDS, invitations)))
-    return DinnerStore(ZoneInfo(zone_name)), auth
+def shared_store(zone_name):
+    return DinnerStore(ZoneInfo(zone_name))
 
 
-try:
-    auth_version = hashlib.sha256((Path(__file__).parent / "pin_auth.py").read_bytes()).hexdigest()
-    store, auth = shared_services(time_zone_name, sheet_id, sheet_name, credentials, (invitation_codes, auth_version))
-    registered = auth.registered()
-except (ValueError, KeyError, gspread.exceptions.GSpreadException, GoogleAuthError, RequestException) as exc:
-    logger.error("PIN storage configuration or connection failed: %s", type(exc).__name__)
-    st.error("Unable to access PIN storage. Please contact the app owner.")
-    st.stop()
-
+store = shared_store(time_zone_name)
 component = components.declare_component("dinner_circle", path=str(Path(__file__).parent / "public"))
 day, responses = store.snapshot()
 board = {
     "day": day.isoformat(),
     "timeZone": time_zone_name,
-    "registered": registered,
     "responses": [
         {"name": name, "decision": "in" if decision == "Joining" else "out"}
         for name, decision in responses
@@ -95,13 +61,16 @@ if isinstance(event, dict) and event.get("id") != st.session_state.get("last_eve
         error = None
         method = event.get("method")
         if method == "POST":
-            try:
-                save_authenticated_response(store, auth, event.get("body"))
-            except ValueError as exc:
-                error = str(exc)
-            except (gspread.exceptions.GSpreadException, GoogleAuthError, RequestException) as exc:
-                logger.error("PIN storage request failed: %s", type(exc).__name__)
-                error = "Unable to access PIN storage. Please try again."
+            body = event.get("body")
+            if not isinstance(body, dict) or body.get("decision") not in ("in", "out"):
+                error = "Choose a friend and a dinner response."
+            else:
+                try:
+                    store.save(body.get("name"), "Joining" if body["decision"] == "in" else "Sitting out")
+                except ValueError as exc:
+                    error = str(exc)
+        elif method == "DELETE":
+            store.clear()
         elif method != "GET":
             error = "Invalid request."
         st.session_state["last_event_id"] = event_id
