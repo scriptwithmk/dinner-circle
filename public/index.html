@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f6f5ee">
+  <title>Dinner Circle</title>
+  <link rel="stylesheet" href="./styles.css">
+  <script src="./streamlit-bridge.js" defer></script>
+  <script src="./app.js" defer></script>
+</head>
+<body>
+  <header class="topbar wrap">
+    <a class="brand" href="/" aria-label="Dinner Circle home">
+      <span class="brand-mark" aria-hidden="true">✳</span>
+      <span>dinner<span class="brand-light">circle</span></span>
+    </a>
+    <span class="top-note"><span class="live-dot"></span> A LITTLE MORE TOGETHER</span>
+  </header>
+
+  <main class="wrap">
+    <section class="hero">
+      <div class="hero-copy">
+        <p class="eyebrow"><span class="small-star">✳</span> THE DAILY DINNER CHECK-IN</p>
+        <h1>Good food.<br><em>Good company.</em></h1>
+        <p class="hero-text">Dinner is better together. Let the group know if you’re joining the table tonight.</p>
+      </div>
+      <div class="hero-art" aria-hidden="true">
+        <div class="art-spark art-spark-one">✳</div>
+        <div class="art-spark art-spark-two">✦</div>
+        <div class="plate"><div class="plate-inner"><span>☺</span></div></div>
+        <div class="fork">♜</div>
+        <div class="art-caption">A SEAT FOR EVERYONE</div>
+      </div>
+    </section>
+
+    <div class="content-grid">
+      <section class="card checkin-card" aria-labelledby="checkin-title">
+        <div class="section-top">
+          <div class="section-icon" aria-hidden="true">✎</div>
+          <span class="section-label">YOUR RSVP</span>
+          <span class="step-number">01 / 02</span>
+        </div>
+        <h2 id="checkin-title">What’s the plan?</h2>
+        <p class="muted">A quick check-in makes planning easier for everyone.</p>
+        <form id="checkin-form">
+          <fieldset class="name-fieldset">
+            <legend>WHO ARE YOU?</legend>
+            <div class="name-choices">
+              <label class="name-choice">
+                <input type="radio" name="name" value="Hima" required>
+                <span class="name-card"><span class="name-avatar" aria-hidden="true">H</span><strong>Hima</strong></span>
+              </label>
+              <label class="name-choice">
+                <input type="radio" name="name" value="Mouni">
+                <span class="name-card"><span class="name-avatar" aria-hidden="true">M</span><strong>Mouni</strong></span>
+              </label>
+              <label class="name-choice">
+                <input type="radio" name="name" value="M K">
+                <span class="name-card"><span class="name-avatar" aria-hidden="true">MK</span><strong>M K</strong></span>
+              </label>
+            </div>
+          </fieldset>
+          <fieldset>
+            <legend>ARE YOU IN FOR DINNER?</legend>
+            <div class="choices">
+              <label class="choice choice-in">
+                <input type="radio" name="decision" value="in" required>
+                <span class="choice-content"><span class="choice-icon">✳</span><strong>Count me in</strong><small>See you at the table</small></span>
+              </label>
+              <label class="choice choice-out">
+                <input type="radio" name="decision" value="out">
+                <span class="choice-content"><span class="choice-icon">☾</span><strong>Sitting out</strong><small>Catch you next time</small></span>
+              </label>
+            </div>
+          </fieldset>
+          <button type="submit" id="submit-button">Save my check-in <span aria-hidden="true">↗</span></button>
+          <p id="form-message" class="form-message" role="status" aria-live="polite"></p>
+        </form>
+        <p class="privacy-note">No accounts needed. Anyone with the link can see, change, or clear responses.</p>
+      </section>
+
+      <section class="card board-card" aria-labelledby="board-title">
+        <div class="section-top">
+          <div class="section-icon board-icon" aria-hidden="true">☻</div>
+          <span class="section-label">THE DINNER BOARD</span>
+          <span class="step-number">02 / 02</span>
+        </div>
+        <div class="board-heading">
+          <div>
+            <h2 id="board-title">Around the table</h2>
+            <p class="muted" id="date-label">Loading today’s check-ins…</p>
+          </div>
+          <span class="today-badge"><span class="live-dot"></span> TODAY</span>
+        </div>
+        <div class="stats" aria-label="Today’s totals">
+          <div class="stat"><strong id="in-count">—</strong><span>JOINING</span></div>
+          <div class="stat"><strong id="out-count">—</strong><span>SITTING OUT</span></div>
+          <div class="stat"><strong id="total-count">—</strong><span>CHECKED IN</span></div>
+        </div>
+        <div class="list-heading"><span>THE CREW</span><span>TONIGHT’S PLAN</span></div>
+        <ul id="response-list" class="response-list"></ul>
+        <div id="empty-state" class="empty-state" hidden>
+          <span class="empty-icon" aria-hidden="true">✺</span>
+          <strong>The table is waiting</strong>
+          <p>Be the first to let everyone know your plans.</p>
+        </div>
+        <p id="board-message" class="board-message" role="status" aria-live="polite"></p>
+        <div class="board-footer"><span>✦ &nbsp; Better together, always.</span><button type="button" id="clear-button">Clear board ↻</button></div>
+      </section>
+    </div>
+    <footer><span>MADE FOR GOOD FOOD & GOOD FRIENDS</span><span>SEE YOU AT THE TABLE <span class="footer-star">✳</span></span></footer>
+  </main>
+</body>
+</html>
